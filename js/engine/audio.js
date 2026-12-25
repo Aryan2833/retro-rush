@@ -7,6 +7,7 @@ const Audio2 = (() => {
   let initialized = false;
   let musicSchedulerHandle = null;
   let currentMusic = null;
+  let songGain = null;   // one per song, so stopping a song also silences its queued notes
   let musicStartTime = 0;
 
   let sfxVolume = 0.6;
@@ -172,7 +173,7 @@ const Audio2 = (() => {
         g.gain.setValueAtTime(peak, startT + dur * 0.6);
         g.gain.exponentialRampToValueAtTime(0.0001, startT + dur * 0.95);
         osc.connect(g);
-        g.connect(musicGain);
+        g.connect(songGain);
         osc.start(startT);
         osc.stop(startT + dur);
       }
@@ -185,12 +186,16 @@ const Audio2 = (() => {
     stopMusic();
     if (!initialized || !song) return;
     currentMusic = song;
+    songGain = ctx.createGain();
+    songGain.connect(musicGain);
     musicStartTime = ctx.currentTime + 0.05;
     const scheduleLoop = () => {
       if (!currentMusic) return;
       const loopDur = song.tracks.reduce((max, t) => {
         return Math.max(max, t.notes.reduce((a, n) => a + n.dur, 0));
       }, 0) * (60 / song.bpm);
+      // Timers run late in a background tab: never schedule into the past
+      musicStartTime = Math.max(musicStartTime, ctx.currentTime + 0.05);
       // Schedule current loop
       for (const tr of song.tracks) playMusicTrack(tr, song.bpm, musicStartTime);
       musicStartTime += loopDur;
@@ -205,6 +210,7 @@ const Audio2 = (() => {
     if (musicSchedulerHandle) clearTimeout(musicSchedulerHandle);
     musicSchedulerHandle = null;
     currentMusic = null;
+    if (songGain) { songGain.disconnect(); songGain = null; }
   }
 
   return {

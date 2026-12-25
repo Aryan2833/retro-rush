@@ -32,7 +32,7 @@ const Collision = (() => {
 
   // Determine if a tile id is a solid wall/floor
   function isSolid(id) {
-    return id === 1 || id === 2 || id === 14; // 14 = cracked wall (solid until hammered)
+    return id === 1 || id === 2 || id === 14 || id === 17; // 14 = cracked wall (until hammered), 17 = door (until its plate is pressed)
   }
 
   function isOneWay(id)   { return id === 3; }

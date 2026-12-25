@@ -341,6 +341,7 @@ const Entities = (() => {
       if (pressed !== this.pressed) {
         this.pressed = pressed;
         if (pressed) Audio2.play('select');
+        if (pressed && level.openDoors()) Audio2.play('door');
       }
     }
     render(ctx, cx, cy) {

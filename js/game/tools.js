@@ -41,7 +41,7 @@ const Tools = (() => {
     }
     if (!best) return false;
     Audio2.play('grapple');
-    player.grappling = { targetX: best.x + 16, targetY: best.y + 16, t: 0 };
+    player.grappling = { targetX: best.x + 16, targetY: best.y + 16, dir: best.x + 16 >= pcx ? 1 : -1, t: 0 };
     Camera.shake(1, 6);
     return true;
   }
@@ -56,17 +56,19 @@ const Tools = (() => {
     const dx = g.targetX - pcx;
     const dy = g.targetY - pcy;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    if (dist < 6 || g.t > 30) {
+    const pull = 7.2;
+    // The pull moves the player here and again in Player.update, so arrive within two steps
+    // or it overshoots and swings back and forth around the hook.
+    if (dist <= pull * 2 || g.t > 30) {
       // release
       player.vy = -8;
-      player.vx = dx > 0 ? 3 : -3;
+      player.vx = 3 * g.dir;
       player.grappling = null;
       Particles.burst(g.targetX, g.targetY, 8, ['#00e5ff', '#fff'], { speedMax: 2, life: 20 });
       return;
     }
-    const pull = 1.8;
-    player.vx = (dx / dist) * pull * 4;
-    player.vy = (dy / dist) * pull * 4;
+    player.vx = (dx / dist) * pull;
+    player.vy = (dy / dist) * pull;
     player.x += player.vx;
     player.y += player.vy;
   }

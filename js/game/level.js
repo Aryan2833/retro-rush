@@ -49,6 +49,20 @@ class Level {
     this.tiles[ty][tx] = id;
   }
 
+  // Pressure plate pressed: open the stage's doors for good. Returns true if any were shut.
+  openDoors() {
+    let opened = false;
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        if (this.tiles[y][x] !== 17) continue;
+        this.tiles[y][x] = 0;
+        opened = true;
+        Particles.burst(x * 32 + 16, y * 32 + 16, 10, ['#fff', '#ddd'], { speedMax: 2, life: 20 });
+      }
+    }
+    return opened;
+  }
+
   triggerCrumble(tx, ty) {
     const k = tx + ',' + ty;
     if (this.crumbleState.has(k)) return;

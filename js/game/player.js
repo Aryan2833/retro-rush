@@ -154,11 +154,10 @@ class Player {
     }
 
     // ---------- Conveyor & wind (applied via tile probe) ----------
-    let conveyorPush = 0;
+    // The belt is under the feet, not overlapping the body, so use last frame's ground contact.
+    const conveyorPush = this.onConveyor * Physics.CONVEYOR_PUSH;
     for (const t of overlaps) {
-      if (Collision.isConveyorL(t.id)) conveyorPush -= Physics.CONVEYOR_PUSH;
-      else if (Collision.isConveyorR(t.id)) conveyorPush += Physics.CONVEYOR_PUSH;
-      else if (Collision.isWindUp(t.id)) this.vy += Physics.WIND_FORCE_Y;
+      if (Collision.isWindUp(t.id)) this.vy += Physics.WIND_FORCE_Y;
       else if (Collision.isWindRight(t.id)) this.vx += Physics.WIND_FORCE_X;
     }
 
@@ -168,9 +167,9 @@ class Player {
     this.onConveyor = 0;
 
     // X axis
-    const oldX = this.x;
-    this.x += this.vx + conveyorPush * 0.5;
-    this.resolveX(level);
+    const dx = this.vx + conveyorPush;
+    this.x += dx;
+    this.resolveX(level, dx);
 
     // Y axis
     this.y += this.vy;
@@ -229,14 +228,14 @@ class Player {
     }
   }
 
-  resolveX(level) {
+  resolveX(level, dx) {
     const box = { x: this.x, y: this.y, w: this.w, h: this.h };
     const hits = Collision.tilesOverlapping(box, level);
     for (const t of hits) {
       if (Collision.isSolid(t.id)) {
-        if (this.vx > 0) {
+        if (dx > 0) {
           this.x = t.rect.x - this.w;
-        } else if (this.vx < 0) {
+        } else if (dx < 0) {
           this.x = t.rect.x + t.rect.w;
         }
         this.vx = 0;
@@ -335,6 +334,7 @@ class Player {
   kill() {
     if (this.dead) return;
     this.dead = true;
+    this.grappling = null;
     this.deathTimer = 0;
     Audio2.play('death');
     Camera.shake(6, 20);
@@ -347,6 +347,7 @@ class Player {
     this.vx = 0; this.vy = 0;
     this.hp = this.maxHp;
     this.dead = false;
+    this.grappling = null;
     this.invuln = 30;
     this.deathTimer = 0;
     this.setState('normal');

@@ -22,6 +22,8 @@ const LevelData = (() => {
   }
   function set(tiles, x, y, id) { tiles[y][x] = id; }
   function platform(tiles, x0, x1, y, id = 1) { floor(tiles, x0, x1, y, id); }
+  // One-way footholds, each [x0, x1, y]: jump up through them, stand on top
+  function steps(tiles, ...list) { for (const [x0, x1, y] of list) floor(tiles, x0, x1, y, 3); }
   function spikes(tiles, x0, x1, y, id = 5) { for (let x = x0; x <= x1; x++) tiles[y][x] = id; }
   function box(tiles, x0, y0, x1, y1, id = 1) {
     for (let x = x0; x <= x1; x++) { tiles[y0][x] = id; tiles[y1][x] = id; }
@@ -64,6 +66,8 @@ const LevelData = (() => {
     // small platforms
     platform(t, 45, 47, 11);
     platform(t, 50, 52, 13);
+    // footholds up to the ledges and collectibles
+    steps(t, [53, 54, 10], [56, 57, 7]);
 
     const ents = [];
     ringRow(ents, 4, 8, 13);
@@ -101,11 +105,13 @@ const LevelData = (() => {
     floor(t, 27, 38, 15);
     // narrow passage requiring deflate
     rect(t, 40, 13, 42, 15, 1);
-    set(t, 41, 14, 0); // 1-tile gap
+    floor(t, 40, 42, 14, 0); // 1-tile tunnel
     floor(t, 43, 62, 15);
     // step
     platform(t, 50, 54, 13);
     platform(t, 56, 58, 11);
+    // footholds up to the ledges and collectibles
+    steps(t, [60, 61, 8]);
 
     const ents = [];
     ents.push({ type: 'inflatePad', x: 10, y: 14 });
@@ -194,6 +200,8 @@ const LevelData = (() => {
     platform(t, 48, 54, 11);
     // ceiling spikes
     spikes(t, 30, 34, 9, 6);
+    // footholds up to the ledges and collectibles
+    steps(t, [6, 7, 13], [18, 19, 13], [41, 42, 13], [46, 47, 13], [62, 63, 12], [65, 66, 9], [67, 68, 7]);
 
     const ents = [];
     ents.push({ type: 'spider', x: 8, y: 10, patrolRange: 5 });
@@ -240,12 +248,14 @@ const LevelData = (() => {
     set(t, 32, 13, 0); set(t, 32, 14, 0); // gap (door later)
     platform(t, 38, 45, 12);
     platform(t, 50, 58, 10);
+    // footholds up to the ledges and collectibles
+    steps(t, [12, 13, 12], [60, 61, 8], [63, 64, 6]);
 
     const ents = [];
     ents.push({ type: 'boulder', x: 20, y: 9 });
     ents.push({ type: 'boulder', x: 42, y: 11 });
     ents.push({ type: 'lockedDoor', x: 32, y: 13, keyType: 'silver' });
-    ents.push({ type: 'key', x: 55, y: 9, keyType: 'silver' });
+    ents.push({ type: 'key', x: 22, y: 9, keyType: 'silver' });
     ringRow(ents, 4, 12, 14);
     ringRow(ents, 16, 22, 9);
     ringRow(ents, 38, 45, 11);
@@ -288,15 +298,17 @@ const LevelData = (() => {
     // 5th — final climb
     platform(t, 66, 70, 12);
     platform(t, 72, 78, 9);
+    // footholds up to the ledges and collectibles
+    steps(t, [36, 37, 13], [76, 78, 7]);
 
     const ents = [];
     ents.push({ type: 'inflatePad', x: 22, y: 14 });
-    ents.push({ type: 'deflatePad', x: 36, y: 14 });
+    ents.push({ type: 'normalPad', x: 36, y: 14 });
     ents.push({ type: 'spider', x: 38, y: 10, patrolRange: 4 });
     ents.push({ type: 'spider', x: 46, y: 10, patrolRange: 4 });
     ents.push({ type: 'spider', x: 54, y: 10, patrolRange: 4 });
     ents.push({ type: 'boulder', x: 60, y: 13 });
-    ringRow(ents, 4, 22, 14);
+    for (let x = 4; x <= 22; x++) ringRow(ents, x, x, t[14][x] === 5 ? 12 : 14); // above the spikes, not in them
     ringRow(ents, 24, 34, 12);
     ringRow(ents, 38, 58, 10);
     ringRow(ents, 64, 76, 14);
@@ -339,6 +351,8 @@ const LevelData = (() => {
     rect(t, 48, 11, 48, 14, 14);
     platform(t, 49, 54, 10);
     platform(t, 56, 60, 13);
+    // footholds up to the ledges and collectibles
+    steps(t, [18, 19, 13]);
 
     const ents = [];
     ringRow(ents, 4, 13, 14);
@@ -378,6 +392,8 @@ const LevelData = (() => {
     // upper alt route
     platform(t, 30, 36, 7);
     rect(t, 36, 7, 36, 8, 14); // cracked
+    // footholds up to the ledges and collectibles
+    steps(t, [11, 12, 12], [21, 25, 10], [45, 46, 12], [57, 60, 10]);
 
     const ents = [];
     ents.push({ type: 'boulder', x: 16, y: 9 });
@@ -417,6 +433,8 @@ const LevelData = (() => {
     // upper ledge
     platform(t, 52, 58, 11);
     platform(t, 60, 66, 8);
+    // footholds up to the ledges and collectibles
+    steps(t, [50, 51, 13]);
 
     const ents = [];
     ents.push({ type: 'snake', x: 16, y: 14 });
@@ -464,6 +482,8 @@ const LevelData = (() => {
     // gap
     spikes(t, 51, 53, 14);
     platform(t, 56, 66, 10);
+    // footholds up to the ledges and collectibles
+    steps(t, [53, 54, 11], [68, 69, 7]);
 
     const ents = [];
     ents.push({ type: 'snake', x: 35, y: 14 });
@@ -509,6 +529,8 @@ const LevelData = (() => {
     platform(t, 58, 64, 12);
     rect(t, 68, 10, 68, 14, 14);
     platform(t, 70, 76, 8);
+    // footholds up to the ledges and collectibles
+    steps(t, [16, 17, 13]);
 
     const ents = [];
     ents.push({ type: 'boulder', x: 20, y: 10 });
@@ -559,6 +581,8 @@ const LevelData = (() => {
     rect(t, 74, 11, 74, 14, 1); set(t, 74, 13, 17); set(t, 74, 14, 17);
     platform(t, 80, 86, 12);
     rect(t, 86, 9, 86, 11, 14);
+    // footholds up to the ledges and collectibles
+    steps(t, [60, 61, 12], [87, 88, 7]);
 
     const ents = [];
     ents.push({ type: 'snake', x: 18, y: 14 });
@@ -580,7 +604,7 @@ const LevelData = (() => {
     ents.push({ type: 'energy', x: 50, y: 14 });
     ents.push({ type: 'redGem', x: 87, y: 5, index: 0 });
     ents.push({ type: 'checkpoint', x: 32, y: 14 });
-    ents.push({ type: 'checkpoint', x: 60, y: 14 });
+    ents.push({ type: 'checkpoint', x: 61, y: 14 });
     ents.push({ type: 'checkpoint', x: 78, y: 14 });
 
     return {
@@ -611,11 +635,13 @@ const LevelData = (() => {
     platform(t, 42, 48, 12);
     platform(t, 54, 60, 10);
     rect(t, 64, 11, 64, 14, 14);
+    // footholds up to the ledges and collectibles
+    steps(t, [51, 52, 11], [62, 63, 8], [65, 66, 6]);
 
     const ents = [];
-    ents.push({ type: 'grapplePoint', x: 26, y: 5 });
-    ents.push({ type: 'grapplePoint', x: 32, y: 5 });
-    ents.push({ type: 'grapplePoint', x: 37, y: 7 });
+    ents.push({ type: 'grapplePoint', x: 26, y: 9 });
+    ents.push({ type: 'grapplePoint', x: 32, y: 9 });
+    ents.push({ type: 'grapplePoint', x: 37, y: 9 });
     ringRow(ents, 4, 20, 14);
     ringRow(ents, 24, 38, 10);
     ringRow(ents, 42, 48, 11);
@@ -651,10 +677,13 @@ const LevelData = (() => {
     platform(t, 28, 34, 11);
     platform(t, 42, 48, 10);
     floor(t, 51, 68, 15, 11);
+    // footholds up to the ledges and collectibles
+    steps(t, [15, 16, 12], [26, 27, 13], [39, 40, 12], [62, 63, 12], [64, 65, 9], [66, 67, 7]);
 
     const ents = [];
     ents.push({ type: 'inflatePad', x: 13, y: 14 });
     ents.push({ type: 'deflatePad', x: 28, y: 14 });
+    ents.push({ type: 'normalPad', x: 37, y: 14 });
     ringRow(ents, 4, 14, 14);
     ringRow(ents, 15, 25, 12);
     ringRow(ents, 28, 38, 14);
@@ -700,6 +729,8 @@ const LevelData = (() => {
     platform(t, 60, 68, 8);
     for (let y = 5; y <= 14; y++) t[y][58] = 18; // another vertical column
     rect(t, 57, 1, 57, 13, 1); rect(t, 59, 1, 59, 13, 1);
+    // footholds up to the ledges and collectibles
+    steps(t, [21, 22, 12], [47, 48, 13], [65, 66, 12], [69, 70, 10]);
 
     const ents = [];
     ents.push({ type: 'stalactite', x: 14, y: 1 });
@@ -747,9 +778,11 @@ const LevelData = (() => {
     // cracked wall to red gem
     rect(t, 68, 11, 68, 14, 14);
     platform(t, 70, 76, 9);
+    // footholds up to the ledges and collectibles
+    steps(t, [16, 17, 13], [66, 67, 12]);
 
     const ents = [];
-    ents.push({ type: 'grapplePoint', x: 22, y: 5 });
+    ents.push({ type: 'grapplePoint', x: 24, y: 5 });
     ents.push({ type: 'grapplePoint', x: 30, y: 4 });
     ents.push({ type: 'boulder', x: 30, y: 13 });
     ents.push({ type: 'pressurePlate', x: 34, y: 14 });
@@ -800,12 +833,14 @@ const LevelData = (() => {
     platform(t, 26, 30, 9);
     platform(t, 42, 46, 9);
     platform(t, 60, 64, 9);
+    // footholds up to the ledges and collectibles
+    steps(t, [72, 73, 12], [75, 76, 9], [77, 78, 7]);
 
     const ents = [];
-    ents.push({ type: 'grapplePoint', x: 18, y: 4 });
-    ents.push({ type: 'grapplePoint', x: 34, y: 4 });
-    ents.push({ type: 'grapplePoint', x: 50, y: 4 });
-    ents.push({ type: 'grapplePoint', x: 66, y: 4 });
+    ents.push({ type: 'grapplePoint', x: 8, y: 8 });
+    ents.push({ type: 'grapplePoint', x: 24, y: 7 });
+    ents.push({ type: 'grapplePoint', x: 40, y: 7 });
+    ents.push({ type: 'grapplePoint', x: 58, y: 7 });
     ents.push({ type: 'stalactite', x: 20, y: 1 });
     ents.push({ type: 'stalactite', x: 36, y: 1 });
     ents.push({ type: 'stalactite', x: 52, y: 1 });
@@ -822,7 +857,7 @@ const LevelData = (() => {
     ents.push({ type: 'energy', x: 50, y: 14 });
     ents.push({ type: 'redGem', x: 78, y: 4, index: 0 });
     ents.push({ type: 'checkpoint', x: 22, y: 14 });
-    ents.push({ type: 'checkpoint', x: 44, y: 14 });
+    ents.push({ type: 'checkpoint', x: 45, y: 14 });
     ents.push({ type: 'checkpoint', x: 66, y: 14 });
 
     return {
@@ -858,19 +893,22 @@ const LevelData = (() => {
     platform(t, 86, 92, 10);
     rect(t, 94, 8, 94, 14, 14);
     platform(t, 95, 98, 6);
+    // footholds up to the ledges and collectibles
+    steps(t, [52, 53, 13], [93, 93, 8]);
 
     const ents = [];
     ents.push({ type: 'inflatePad', x: 22, y: 14 });
-    ents.push({ type: 'deflatePad', x: 36, y: 14 });
+    ents.push({ type: 'normalPad', x: 36, y: 14 });
     ents.push({ type: 'snake', x: 40, y: 14 });
     ents.push({ type: 'boulder', x: 56, y: 10 });
     ents.push({ type: 'pressurePlate', x: 48, y: 14 });
-    ents.push({ type: 'grapplePoint', x: 68, y: 6 });
-    ents.push({ type: 'grapplePoint', x: 74, y: 6 });
+    ents.push({ type: 'grapplePoint', x: 67, y: 9 });
+    ents.push({ type: 'grapplePoint', x: 71, y: 9 });
+    ents.push({ type: 'grapplePoint', x: 75, y: 9 });
     ents.push({ type: 'stalactite', x: 82, y: 1 });
     ents.push({ type: 'stalactite', x: 88, y: 1 });
     ringRow(ents, 4, 11, 14);
-    ringRow(ents, 13, 22, 14);
+    for (let x = 13; x <= 22; x++) ringRow(ents, x, x, t[14][x] === 5 ? 12 : 14); // above the spikes, not in them
     ringRow(ents, 24, 34, 12);
     ringRow(ents, 38, 46, 13);
     ringRow(ents, 51, 62, 14);

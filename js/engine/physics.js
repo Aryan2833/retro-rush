@@ -5,7 +5,7 @@ const Physics = {
   WALK_SPEED: 3.5,
   WALK_ACCEL: 0.4,
   WALK_DECEL: 0.5,
-  JUMP_FORCE: -10,
+  JUMP_FORCE: -12,           // clears a 3-tile step, which the stages are built around
   JUMP_CUT: 0.4,
   BOUNCE_REST: 0.3,
   TRAMPOLINE_FORCE: -14,
