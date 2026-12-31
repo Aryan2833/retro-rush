@@ -7,7 +7,9 @@ All art is procedurally drawn. All audio is synthesized via Web Audio API.
 
 ## Play
 
-Open `index.html` in any modern browser, or serve the folder with a static server:
+**[Play it in your browser](https://aryan2833.github.io/retro-rush/)** with a keyboard. On a phone, use the [Games room on my site](https://aryan2833.github.io/#games), which has touch buttons.
+
+To run your own copy, open `index.html` in any modern browser, or serve the folder with a static server:
 
 ```
 python3 -m http.server 8080
@@ -33,17 +35,6 @@ python3 -m http.server 8080
 3. **The Frozen Depths** — ice caves. Adds grapple hook, wind zones, ice physics, stalactites, lava.
 
 18 stages total (3 worlds × 5 stages + 1 challenge stage each).
-
-## Deploying to GitHub Pages
-
-```
-git init
-git add .
-git commit -m "Initial commit"
-git remote add origin <your-repo-url>
-git push -u origin main
-# Then enable Pages in repo settings → deploy from main branch, root folder.
-```
 
 ## Project structure
 
